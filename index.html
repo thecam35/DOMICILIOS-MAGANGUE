@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Tu Domiciliario - Encuesta | Colombia</title>
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #F0F7FF 0%, #E9F0FA 100%);
+            font-family: 'Segoe UI', 'Poppins', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 2rem 1rem;
+            color: #1A2C3E;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            border-radius: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+            overflow: hidden;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #003366 0%, #004B8F 100%);
+            color: white;
+            padding: 2rem 2rem 1.5rem;
+            text-align: center;
+            border-bottom: 5px solid #FEDD00;
+        }
+
+        .hero h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .bandera-col {
+            display: inline-block;
+            background: #FEDD00;
+            color: #003366;
+            padding: 0.3rem 1rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        .pitch-card {
+            background: linear-gradient(135deg, #FFF9EF 0%, #FFF3E0 100%);
+            margin: 1.5rem 2rem 0rem 2rem;
+            padding: 1.5rem 1.8rem;
+            border-radius: 1.5rem;
+            border-left: 8px solid #FF8C42;
+        }
+
+        .beneficios-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .beneficio-item {
+            background: white;
+            padding: 0.4rem 1rem;
+            border-radius: 60px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #004B8F;
+            border: 1px solid #FFCFA0;
+        }
+
+        .form-encuesta {
+            padding: 1.5rem 2rem 1.5rem;
+        }
+
+        .pregunta-card {
+            background: #ffffff;
+            border-radius: 1.5rem;
+            margin-bottom: 1.8rem;
+            padding: 1.2rem 1.5rem 1.5rem;
+            border: 1px solid #E6EDF4;
+        }
+
+        .pregunta-texto {
+            font-weight: 700;
+            font-size: 1.15rem;
+            margin-bottom: 1rem;
+            color: #1A3A4F;
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+
+        .numero {
+            background: #FF8C42;
+            color: white;
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .opciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 0.6rem;
+        }
+
+        .radio-group, .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            align-items: center;
+        }
+
+        .radio-option, .check-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #FEFCF8;
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            border: 1px solid #FFD9A5;
+            cursor: pointer;
+        }
+
+        input[type="radio"], input[type="checkbox"] {
+            accent-color: #FF8C42;
+            cursor: pointer;
+        }
+
+        .text-input {
+            margin-top: 12px;
+            width: 100%;
+        }
+
+        .text-input input, .text-input textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 60px;
+            border: 1px solid #FFCFA0;
+            font-family: inherit;
+        }
+
+        textarea {
+            border-radius: 20px !important;
+            resize: vertical;
+        }
+
+        .acciones {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+            gap: 1rem;
+            background: #F4F9FE;
+            padding: 1rem 1.8rem;
+            border-radius: 60px;
+        }
+
+        .btn {
+            border: none;
+            background: #FF8C42;
+            color: #2C1810;
+            font-weight: bold;
+            padding: 12px 32px;
+            border-radius: 40px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            background: #E6732E;
+            color: white;
+        }
+
+        .btn-secundario {
+            background: #A0AAB5;
+            color: white;
+        }
+
+        .mensaje-flotante {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1E2A36;
+            color: #FFE6CC;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: bold;
+            z-index: 1000;
+            animation: fadeOut 3s ease forwards;
+        }
+
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            70% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+
+        footer {
+            text-align: center;
+            padding: 1rem;
+            font-size: 0.75rem;
+            background: #FAF3EB;
+        }
+
+        @media (max-width: 650px) {
+            .form-encuesta, .pitch-card { margin: 1rem; padding: 1rem; }
+            .opciones { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="hero">
+        <h1>📱 Tu Domiciliario</h1>
+        <p>Rapidez, puntualidad y soluciones a tu alcance — para tu pueblo en Colombia</p>
+        <div class="bandera-col">🇨🇴 Servicio local · Gente comprometida</div>
+    </div>
+
+    <div class="pitch-card">
+        <h2>🤝 ¿Cansado de no tener tiempo para hacer diligencias o de no encontrar una persona de confianza?</h2>
+        <p><strong>Muy pronto llega Tu Domiciliario</strong>, un servicio pensado para ayudarte a ahorrar tiempo, evitar preocupaciones.</p>
+        <div class="beneficios-grid">
+            <span class="beneficio-item">✅ Diligencias y mandados</span>
+            <span class="beneficio-item">✅ Compras y entregas</span>
+            <span class="beneficio-item">✅ Atención rápida y segura</span>
+            <span class="beneficio-item">✅ Personal confiable</span>
+        </div>
+        <p>✨ Tu Domiciliario — Rapidez, confianza y soluciones a tu alcance.</p>
+    </div>
+
+    <form id="encuestaForm" class="form-encuesta">
+        <div class="pregunta-card">
+            <div class="pregunta-texto"><span class="numero">1</span> ¿Qué tan seguido necesitas que alguien haga diligencias por ti?</div>
+            <div class="opciones radio-group">
+                <label class="radio-option"><input type="radio" name="p0" value="Varias veces a la semana"> Varias veces a la semana</label>
+                <label class="radio-option"><input type="radio" name="p0" value="1-2 veces por semana"> 1-2 veces por semana</label>
+                <label class="radio-option"><input type="radio" name="p0" value="1-3 veces al mes"> 1-3 veces al mes</label>
+                <label class="radio-option"><input type="radio" name="p0" value="Rara vez o nunca"> Rara vez o nunca</label>
+            </div>
+        </div>
+
+        <div class="pregunta-card">
+            <div class="pregunta-texto"><span class="numero">2</span> ¿Qué tan seguido pides domicilios actualmente en tu pueblo?</div>
+            <div class="opciones radio-group">
+                <label class="radio-option"><input type="radio" name="p1" value="Nunca"> Nunca</label>
+                <label class="radio-option"><input type="radio" name="p1" value="1-2 veces al mes"> 1-2 veces al mes</label>
+                <label class="radio-option"><input type="radio" name="p1" value="1 vez por semana"> 1 vez por semana</label>
+                <label class="radio-option"><input type="radio" name="p1" value="Varias veces por semana"> Varias veces por semana</label>
+            </div>
+        </div>
+
+        <div class="pregunta-card">
+            <div class="pregunta-texto"><span class="numero">3</span> Si existiera una app con servicios de domicilios y mandados, ¿la usarías?</div>
+            <div class="opciones radio-group">
+                <label class="radio-option"><input type="radio" name="p2" value="Sí, definitivamente"> ✅ Sí, definitivamente</label>
+                <label class="radio-option"><input type="radio" name="p2" value="Probablemente sí"> 👍 Probablemente sí</label>
+                <label class="radio-option"><input type="radio" name="p2" value="No estoy seguro"> 🤔 No estoy seguro</label>
+                <label class="radio-option"><input type="radio" name="p2" value="Probablemente no"> 👎 Probablemente no</label>
+            </div>
+        </div>
+
+        <div class="pregunta-card">
+            <div class="pregunta-texto"><span class="numero">4</span> ¿Qué servicios te gustaría pedir? (varios)</div>
+            <div class="opciones checkbox-group">
+                <label class="check-option"><input type="checkbox" name="serv_restaurantes" value="Restaurantes"> 🍔 Restaurantes</label>
+                <label class="check-option"><input type="checkbox" name="serv_mercado" value="Mercado"> 🛒 Mercado</label>
+                <label class="check-option"><input type="checkbox" name="serv_farmacia" value="Farmacia"> 💊 Farmacia</label>
+                <label class="check-option"><input type="checkbox" name="serv_mandados" value="Mandados"> 📄 Mandados</label>
+                <label class="check-option"><input type="checkbox" name="serv_paquetes" value="Paquetes"> 📦 Paquetes</label>
+            </div>
+        </div>
+
+        <div class="pregunta-card">
+            <div class="pregunta-texto"><span class="numero">5</span> ¿Qué método de pago prefieres?</div>
+            <div class="opciones radio-group">
+                <label class="radio-option"><input type="radio" name="p4" value="Efectivo contra entrega"> Efectivo</label>
+                <label class="radio-option"><input type="radio" name="p4" value="Nequi/Daviplata"> Nequi/Daviplata</label>
+                <label class="radio-option"><input type="radio" name="p4" value="Tarjeta en app"> Tarjeta</label>
+            </div>
+        </div>
+
+        <div class="pregunta-card">
+            <div class="pregunta-texto"><span class="numero">6</span> ¿Cuánto pagarías de envío adicional?</div>
+            <div class="opciones radio-group">
+                <label class="radio-option"><input type="radio" name="p5" value="Hasta $2,000 COP"> Hasta $2,000</label>
+                <label class="radio-option"><input type="radio" name="p5" value="$2,500 - $4,000 COP"> $2,500 - $4,000</label>
+                <label class="radio-option"><input type="radio" name="p5" value="Hasta $5,000 si es rápido"> Hasta $5,000</label>
+                <label class="radio-option"><input type="radio" name="p5" value="No pagaría extra"> No pagaría</label>
+            </div>
+        </div>
+
+        <div class="pregunta-card">
+            <div class="pregunta-texto"><span class="numero">7</span> ¿Principal problema hoy para pedir domicilios?</div>
+            <div class="opciones radio-group">
+                <label class="radio-option"><input type="radio" name="p6" value="No hay personas de confianza"> No hay confianza</label>
+                <label class="radio-option"><input type="radio" name="p6" value="Pocos negocios ofrecen domicilio"> Pocos negocios</label>
+                <label class="radio-option"><input type="radio" name="p6" value="Demoran mucho"> Demoran mucho</label>
+                <label class="radio-option"><input type="radio" name="p6" value="No hay app"> No hay app</label>
+            </div>
+        </div>
+
+        <div class="pregunta-card">
+            <div class="pregunta-texto"><span class="numero">8</span> ¿Qué tan importante es el rastreo GPS del pedido?</div>
+            <div class="opciones radio-group">
+                <label class="radio-option"><input type="radio" name="p7" value="Muy importante"> Muy importante</label>
+                <label class="radio-option"><input type="radio" name="p7" value="Algo importante"> Algo importante</label>
+                <label class="radio-option"><input type="radio" name="p7" value="No me interesa"> No me interesa</label>
+            </div>
+        </div>
+
+        <div class="pregunta-card">
+            <div class="pregunta-texto"><span class="numero">9</span> ¿Qué tan probable es que descargues la app?</div>
+            <div class="opciones radio-group">
+                <label class="radio-option"><input type="radio" name="p9" value="Muy probable"> Muy probable</label>
+                <label class="radio-option"><input type="radio" name="p9" value="Probable"> Probable</label>
+                <label class="radio-option"><input type="radio" name="p9" value="Poco probable"> Poco probable</label>
+            </div>
+        </div>
+
+        <div class="pregunta-card">
+            <div class="pregunta-texto"><span class="numero">10</span> ¿Sugerencias o funciones adicionales?</div>
+            <div class="text-input">
+                <textarea name="sugerencias" rows="2" placeholder="Ej: programar mandados, conductores mujer, etc."></textarea>
+            </div>
+            <div class="text-input" style="margin-top: 8px;">
+                <input type="text" name="barrio" placeholder="Tu barrio o municipio (opcional)">
+            </div>
+        </div>
+
+        <div class="acciones">
+            <button type="button" class="btn-secundario" id="limpiarBtn">🗑️ Limpiar</button>
+            <button type="button" class="btn" id="enviarBtn">🚀 ENVIAR ENCUESTA AL PANEL</button>
+        </div>
+        <div id="mensajeEnvio" style="margin-top: 1rem; text-align: center; font-weight: bold;"></div>
+    </form>
+
+    <footer>🇨🇴 Tus respuestas se guardan en tiempo real. Gracias por ayudar a construir Tu Domiciliario.</footer>
+</div>
+
+<script>
+    // ---------- CONFIGURACIÓN FIREBASE ----------
+    const firebaseConfig = {
+        apiKey: "AIzaSyC-PvxP6s7HtTYwWAx0uIUic-bcn8Jd_QE",
+        authDomain: "earnmoney-cd38f.firebaseapp.com",
+        databaseURL: "https://earnmoney-cd38f-default-rtdb.firebaseio.com",
+        projectId: "earnmoney-cd38f",
+        storageBucket: "earnmoney-cd38f.firebasestorage.app",
+        messagingSenderId: "784433015964",
+        appId: "1:784433015964:web:422aec8af5e2da65891159",
+        measurementId: "G-978XQRKPV5"
+    };
+
+    // Inicializar Firebase
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+    const respuestasRef = database.ref('encuestas_tu_domiciliario');
+
+    // Recolectar respuestas
+    function recolectarRespuestas() {
+        let respuestas = {};
+
+        let p0 = document.querySelector('input[name="p0"]:checked');
+        respuestas.mandados_frecuencia = p0 ? p0.value : null;
+
+        let p1 = document.querySelector('input[name="p1"]:checked');
+        respuestas.frecuencia_domicilios = p1 ? p1.value : null;
+
+        let p2 = document.querySelector('input[name="p2"]:checked');
+        respuestas.usaria_app = p2 ? p2.value : null;
+
+        let servicios = [];
+        if (document.querySelector('input[name="serv_restaurantes"]')?.checked) servicios.push("Restaurantes");
+        if (document.querySelector('input[name="serv_mercado"]')?.checked) servicios.push("Mercado");
+        if (document.querySelector('input[name="serv_farmacia"]')?.checked) servicios.push("Farmacia");
+        if (document.querySelector('input[name="serv_mandados"]')?.checked) servicios.push("Mandados");
+        if (document.querySelector('input[name="serv_paquetes"]')?.checked) servicios.push("Paquetes");
+        respuestas.servicios_deseados = servicios;
+
+        let p4 = document.querySelector('input[name="p4"]:checked');
+        respuestas.metodo_pago = p4 ? p4.value : null;
+
+        let p5 = document.querySelector('input[name="p5"]:checked');
+        respuestas.costo_envio = p5 ? p5.value : null;
+
+        let p6 = document.querySelector('input[name="p6"]:checked');
+        respuestas.dificultad_principal = p6 ? p6.value : null;
+
+        let p7 = document.querySelector('input[name="p7"]:checked');
+        respuestas.importancia_rastreo = p7 ? p7.value : null;
+
+        let p9 = document.querySelector('input[name="p9"]:checked');
+        respuestas.intencion_descarga = p9 ? p9.value : null;
+
+        respuestas.sugerencias = document.querySelector('textarea[name="sugerencias"]')?.value || "";
+        respuestas.barrio = document.querySelector('input[name="barrio"]')?.value || "";
+
+        respuestas.fecha = new Date().toLocaleString('es-CO');
+        respuestas.timestamp = firebase.database.ServerValue.TIMESTAMP;
+
+        return respuestas;
+    }
+
+    // Validar preguntas obligatorias
+    function validarEncuesta(data) {
+        if (!data.mandados_frecuencia) return "❌ Responde la pregunta 1 (frecuencia de mandados)";
+        if (!data.usaria_app) return "❌ Responde la pregunta 3 (¿usarías la app?)";
+        if (!data.frecuencia_domicilios) return "❌ Responde la pregunta 2 (frecuencia de domicilios)";
+        return null;
+    }
+
+    function mostrarMensaje(texto, esError = false) {
+        const mensajeDiv = document.getElementById('mensajeEnvio');
+        mensajeDiv.style.color = esError ? "red" : "green";
+        mensajeDiv.innerHTML = texto;
+        setTimeout(() => { mensajeDiv.innerHTML = ""; }, 4000);
+    }
+
+    // Enviar a Firebase
+    function enviarEncuesta() {
+        const data = recolectarRespuestas();
+        const error = validarEncuesta(data);
+
+        if (error) {
+            mostrarMensaje(error, true);
+            return;
+        }
+
+        const newKey = respuestasRef.push().key;
+        const enviarData = { ...data, id: newKey };
+
+        respuestasRef.child(newKey).set(enviarData)
+            .then(() => {
+                mostrarMensaje("✅ ¡Encuesta enviada al panel de control! Gracias por tu ayuda.", false);
+                // Limpiar campos opcionales (sugerencias y barrio) pero mantener respuestas para que vean lo que eligieron
+                document.querySelector('textarea[name="sugerencias"]').value = "";
+                document.querySelector('input[name="barrio"]').value = "";
+                // Opcional: hacer scroll al inicio
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            })
+            .catch((error) => {
+                mostrarMensaje("❌ Error al guardar: " + error.message, true);
+                console.error(error);
+            });
+    }
+
+    function limpiarEncuesta() {
+        document.querySelectorAll('input[type="radio"]').forEach(radio => radio.checked = false);
+        document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+        document.querySelectorAll('textarea, input[type="text"]').forEach(txt => txt.value = "");
+        mostrarMensaje("🗑️ Encuesta limpiada. Puedes volver a responder.", false);
+    }
+
+    // Eventos
+    document.getElementById('enviarBtn').addEventListener('click', enviarEncuesta);
+    document.getElementById('limpiarBtn').addEventListener('click', limpiarEncuesta);
+</script>
+</body>
+</html>
